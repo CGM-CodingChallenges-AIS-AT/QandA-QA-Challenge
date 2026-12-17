@@ -65,3 +65,15 @@ test('R3.5: eine Frage in anderer Gross-/Kleinschreibung wird ueber die Oberflae
   await askQuestionViaUi(page, question.toUpperCase())
   await expect(page.getByRole('listitem')).toHaveText([DEFAULT_ANSWER])
 })
+
+test('R3.6: dieselbe Frage in anderer Gross-/Kleinschreibung wird nicht als Duplikat erkannt', async ({ request }) => {
+  // Expected per R3 (exakt): a case-different text is a different question, so storing it
+  // should succeed as a new entry rather than being rejected as a duplicate. Known gap (see
+  // NOTES.md): the same case-insensitive comparer used for lookup is also used for the
+  // duplicate check, so this currently fails with 409 instead of 201.
+  const question = uniqueQuestion('R3.6')
+  await postQuestion(request, question, [uniqueQuestion('Antwort')])
+
+  const response = await postQuestion(request, question.toUpperCase(), [uniqueQuestion('Antwort')])
+  expect(response.status()).toBe(201)
+})
