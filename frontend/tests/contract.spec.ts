@@ -10,3 +10,10 @@ test('V1: eine bereits gespeicherte Frage erneut hinzuzufügen wird mit 409 abge
   const response = await postQuestion(request, question, [uniqueQuestion('Antwort')])
   expect(response.status()).toBe(409)
 })
+
+test('V2: eine Anfrage ohne question-Feld wird mit 400 abgelehnt', async ({ request }) => {
+  // Uses a raw request here instead of postQuestion, since that helper's signature
+  // always includes `question` - this case needs the field omitted entirely.
+  const response = await request.post('/api/questions', { data: { answers: [uniqueQuestion('Antwort')] } })
+  expect(response.status()).toBe(400)
+})
