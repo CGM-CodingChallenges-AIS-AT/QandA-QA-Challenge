@@ -54,3 +54,14 @@ export function postQuestion(
 ): Promise<APIResponse> {
   return request.post('/api/questions', { data: { question, answers } })
 }
+
+/**
+ * Sends `GET /api/questions?question=...`.
+ *
+ * Returns the raw response, since this endpoint always answers `200` (either
+ * the stored answers or the R5 default text) - the test decides which body it
+ * expects, this helper only performs the call.
+ */
+export function getAnswers(request: APIRequestContext, question: string): Promise<APIResponse> {
+  return request.get('/api/questions', { params: { question } })
+}
