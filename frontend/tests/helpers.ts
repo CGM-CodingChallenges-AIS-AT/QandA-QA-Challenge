@@ -1,6 +1,12 @@
 import type { APIRequestContext, APIResponse, Page } from '@playwright/test'
 
 /**
+ * The exact text (R5) returned/shown for an unknown question. Shared across R3 (exact-match
+ * negatives fall back to this) and R5 (the default-text requirement itself).
+ */
+export const DEFAULT_ANSWER = 'Die Antwort auf die Frage nach dem Leben, dem Universum und dem ganzen Rest ist 42.'
+
+/**
  * Returns a short token (timestamp + random suffix) that is unique on every call.
  *
  * The backend keeps all data in memory only, and `playwright.config.ts` sets

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { getAnswers, postQuestion, uniqueQuestion } from './helpers'
+import { DEFAULT_ANSWER, getAnswers, postQuestion, uniqueQuestion } from './helpers'
 
 // R3: eine gestellte Frage muss exakt mit einer gespeicherten Frage übereinstimmen - keine unscharfe Suche.
 
@@ -12,4 +12,17 @@ test('R3.1: eine exakt übereinstimmende Frage liefert die gespeicherten Antwort
   const response = await getAnswers(request, question)
   const body = await response.json()
   expect(body.answers).toEqual([answer])
+})
+
+test('R3.2: eine Frage in anderer Gross-/Kleinschreibung gilt als unbekannt', async ({ request }) => {
+  // Expected per R3 (exakt): a case-different variant is a DIFFERENT question, so it should
+  // fall back to the default text. Known gap (see NOTES.md): the backend's dictionary uses
+  // StringComparer.OrdinalIgnoreCase, so this currently fails - the stored answer is found instead.
+  const question = uniqueQuestion('R3.2')
+  const answer = uniqueQuestion('Antwort')
+  await postQuestion(request, question, [answer])
+
+  const response = await getAnswers(request, question.toUpperCase())
+  const body = await response.json()
+  expect(body.answers).toEqual([DEFAULT_ANSWER])
 })
