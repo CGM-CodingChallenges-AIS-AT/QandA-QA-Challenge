@@ -5,3 +5,7 @@
 **/playwright-report/
 **/test-results/
 .vs/
+
+# coding setup
+.claude
+CLAUDE.md
