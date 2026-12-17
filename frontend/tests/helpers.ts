@@ -1,4 +1,4 @@
-import type { APIRequestContext, APIResponse } from '@playwright/test'
+import type { APIRequestContext, APIResponse, Page } from '@playwright/test'
 
 /**
  * Returns a short token (timestamp + random suffix) that is unique on every call.
@@ -64,4 +64,20 @@ export function postQuestion(
  */
 export function getAnswers(request: APIRequestContext, question: string): Promise<APIResponse> {
   return request.get('/api/questions', { params: { question } })
+}
+
+/**
+ * Fills and submits the "Frage hinzufügen" form in the UI.
+ *
+ * `answersText` is the raw textarea content (one answer per line, as a user
+ * would type it) - it is not split into an array here, since that splitting
+ * is itself part of the app's behavior under test (see R2/R4). Does not
+ * navigate to the page and does not assert the outcome; callers do both,
+ * since expectations (success message vs. error, validation blocking the
+ * submit) differ per test.
+ */
+export async function addQuestionViaUi(page: Page, question: string, answersText: string): Promise<void> {
+  await page.getByLabel('Frage', { exact: true }).fill(question)
+  await page.getByLabel('Antworten (eine pro Zeile)').fill(answersText)
+  await page.getByRole('button', { name: 'Frage speichern' }).click()
 }
