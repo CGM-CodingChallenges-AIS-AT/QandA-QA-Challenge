@@ -28,3 +28,10 @@ test('R2.3: eine Frage mit vielen Antworten wird akzeptiert', async ({ request }
   const body = await getResponse.json()
   expect(body.answers).toHaveLength(50)
 })
+
+test('R2.4: eine Antwort aus nur Leerzeichen lehnt die gesamte Anfrage ab', async ({ request }) => {
+  // One blank answer among otherwise valid ones must still reject the whole request,
+  // not just silently drop that one entry.
+  const response = await postQuestion(request, uniqueQuestion('R2.4'), ['A', '   ', 'B'])
+  expect(response.status()).toBe(400)
+})
