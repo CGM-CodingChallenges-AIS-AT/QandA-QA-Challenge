@@ -81,3 +81,14 @@ export async function addQuestionViaUi(page: Page, question: string, answersText
   await page.getByLabel('Antworten (eine pro Zeile)').fill(answersText)
   await page.getByRole('button', { name: 'Frage speichern' }).click()
 }
+
+/**
+ * Fills and submits the "Frage stellen" form in the UI.
+ *
+ * Does not assert the outcome; callers check the rendered answers (or the
+ * R5 default text) themselves.
+ */
+export async function askQuestionViaUi(page: Page, question: string): Promise<void> {
+  await page.getByLabel('Gesuchte Frage').fill(question)
+  await page.getByRole('button', { name: 'Antworten anzeigen' }).click()
+}
