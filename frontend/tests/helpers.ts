@@ -75,20 +75,38 @@ export function getAnswers(request: APIRequestContext, question: string): Promis
  * navigate to the page and does not assert the outcome; callers do both,
  * since expectations (success message vs. error, validation blocking the
  * submit) differ per test.
+ *
+ * Waits for the resulting POST response before returning. Without this, a
+ * caller that checks for the ABSENCE of something (e.g. no success message)
+ * right after this function returns would race the async fetch + React state
+ * update: the element genuinely doesn't exist yet immediately after the click,
+ * so an absence check could pass on that transient gap before the request even
+ * resolves, rather than on the settled outcome.
  */
 export async function addQuestionViaUi(page: Page, question: string, answersText: string): Promise<void> {
   await page.getByLabel('Frage', { exact: true }).fill(question)
   await page.getByLabel('Antworten (eine pro Zeile)').fill(answersText)
-  await page.getByRole('button', { name: 'Frage speichern' }).click()
+  await Promise.all([
+    page.waitForResponse(
+      (response) => response.url().includes('/api/questions') && response.request().method() === 'POST',
+    ),
+    page.getByRole('button', { name: 'Frage speichern' }).click(),
+  ])
 }
 
 /**
  * Fills and submits the "Frage stellen" form in the UI.
  *
  * Does not assert the outcome; callers check the rendered answers (or the
- * R5 default text) themselves.
+ * R5 default text) themselves. Waits for the resulting GET response before
+ * returning, for the same race-condition reason as `addQuestionViaUi`.
  */
 export async function askQuestionViaUi(page: Page, question: string): Promise<void> {
   await page.getByLabel('Gesuchte Frage').fill(question)
-  await page.getByRole('button', { name: 'Antworten anzeigen' }).click()
+  await Promise.all([
+    page.waitForResponse(
+      (response) => response.url().includes('/api/questions') && response.request().method() === 'GET',
+    ),
+    page.getByRole('button', { name: 'Antworten anzeigen' }).click(),
+  ])
 }
