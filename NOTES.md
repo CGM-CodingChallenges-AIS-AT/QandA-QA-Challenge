@@ -78,3 +78,27 @@ Die ID setzt sich aus der betroffenen Anforderung (`R1`–`R6`) und einer laufen
 | `R6.1` | Frage über UI hinzufügen, anschließend über UI stellen (nicht-alphabetische Antwortreihenfolge) | UI | positiv, End-to-End | korrekte Antworten in Eingabereihenfolge erscheinen | ersetzt/ergänzt bestehenden Test, der R4 nicht wirklich prüft |
 | `V1` | POST Duplikat derselben Frage | API | negativ | `409` | |
 | `V2` | POST ohne `question`-Feld | API | negativ | `400` | |
+
+## Dateistruktur der Tests
+
+Neue Tests werden auf mehrere Dateien aufgeteilt – eine Datei je Anforderung, statt einer einzigen großen Datei oder einer Aufteilung nach Ebene (API/UI):
+
+```text
+frontend/tests/
+  questions.spec.ts         (bestehende Basis-Tests – unverändert gelassen)
+  helpers.ts                (gemeinsame Hilfsfunktionen, keine .spec-Datei)
+  r1-length.spec.ts         (R1.1–R1.6)
+  r2-answer-count.spec.ts   (R2.1–R2.5)
+  r3-exact-match.spec.ts    (R3.1–R3.6)
+  r4-order.spec.ts          (R4.1–R4.3)
+  r5-default-answer.spec.ts (R5.1–R5.3)
+  r6-ui-roundtrip.spec.ts   (R6.1)
+  contract.spec.ts          (V1–V2, keiner einzelnen Anforderung zugeordnet)
+```
+
+Begründung:
+
+- Eine Datei je Anforderung hält jede Datei überschaubar und entspricht direkt der Testplan-Tabelle sowie der späteren Zuordnung in `BUGS.md`. `npx playwright test tests/r1-length.spec.ts` wird dadurch zusätzlich zu `npx playwright test -g "R1"` aussagekräftig.
+- Eine Aufteilung nach Ebene (`api.spec.ts`/`ui.spec.ts`) würde die direkte Zuordnung zur Testplan-Tabelle verlieren.
+- `questions.spec.ts` bleibt unverändert – die dort bereits dokumentierte Schwäche (feste Fragetexte, siehe Diskussion zu Testisolation) wird nicht stillschweigend behoben, sondern durch einen korrigierten End-to-End-Test in `r6-ui-roundtrip.spec.ts` ersetzt/ergänzt (mit nicht-alphabetischer Antwortreihenfolge, damit dieser auch R4 tatsächlich prüft).
+- `helpers.ts` bündelt wiederkehrende Hilfsfunktionen (z. B. eindeutige Fragetexte über `test.info().testId`, sowie dünne Wrapper zum Hinzufügen/Stellen von Fragen über API bzw. UI), um Wiederholung über ca. 28 neue Tests zu vermeiden.
