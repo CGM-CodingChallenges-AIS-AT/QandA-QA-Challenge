@@ -15,3 +15,12 @@ test('R5.2: eine nie gespeicherte Frage liefert über die Oberfläche den Standa
   await askQuestionViaUi(page, uniqueQuestion('R5.2'))
   await expect(page.getByRole('listitem')).toHaveText([DEFAULT_ANSWER])
 })
+
+test('R5.3: eine Frage aus nur Leerzeichen wird abgelehnt statt den Standardtext zu liefern', async ({ request }) => {
+  // Open edge case (see NOTES.md): R5 doesn't specify this, documenting actual behavior
+  // rather than asserting a disputed "correct" outcome. Program.cs:8 explicitly checks
+  // string.IsNullOrWhiteSpace(question) and returns 400 - a whitespace-only question is
+  // rejected outright, not treated as "unknown" (which would return the default text).
+  const response = await request.get('/api/questions', { params: { question: '   ' } })
+  expect(response.status()).toBe(400)
+})
