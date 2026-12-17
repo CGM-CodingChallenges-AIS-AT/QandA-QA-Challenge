@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { getAnswers, postQuestion, uniqueQuestion } from './helpers'
+import { addQuestionViaUi, getAnswers, postQuestion, uniqueQuestion } from './helpers'
 
 // R2: zu jeder Frage gehört mindestens eine Antwort; die Anzahl der Antworten ist nicht begrenzt.
 
@@ -34,4 +34,23 @@ test('R2.4: eine Antwort aus nur Leerzeichen lehnt die gesamte Anfrage ab', asyn
   // not just silently drop that one entry.
   const response = await postQuestion(request, uniqueQuestion('R2.4'), ['A', '   ', 'B'])
   expect(response.status()).toBe(400)
+})
+
+test('R2.5: eine Leerzeile über die Oberfläche wird stillschweigend verworfen', async ({ page, request }) => {
+  // Unlike R2.4 (API), the UI filters blank lines out of the textarea content before
+  // sending the request at all (App.tsx:29) - so the same blank-line input succeeds
+  // here instead of being rejected, with fewer answers than lines typed.
+  const question = uniqueQuestion('R2.5')
+  const answersText = 'asdf\n   \nqwer'
+  const linesTyped = answersText.split('\n')
+
+  await page.goto('/')
+  await addQuestionViaUi(page, question, answersText)
+  await expect(page.getByRole('status')).toHaveText('Frage gespeichert.')
+
+  const response = await getAnswers(request, question)
+  const body = await response.json()
+  expect(body.answers).toHaveLength(2)
+  // Makes the discrepancy explicit: fewer answers were stored than lines were typed.
+  expect(linesTyped.length).toBeGreaterThan(body.answers.length)
 })
