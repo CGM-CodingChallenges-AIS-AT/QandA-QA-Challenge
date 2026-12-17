@@ -8,3 +8,10 @@ test('R1.1: Frage und Antwort mit 255 Zeichen werden akzeptiert', async ({ reque
   const response = await postQuestion(request, textOfLength(255), [textOfLength(255)])
   expect(response.status()).toBe(201)
 })
+
+test('R1.2: Frage mit 256 Zeichen wird abgelehnt', async ({ request }) => {
+  // Known gap (see NOTES.md): Program.cs performs no length check at all, so this
+  // currently fails against the implementation - intentional, to be documented in BUGS.md.
+  const response = await postQuestion(request, textOfLength(256), [textOfLength(255)])
+  expect(response.status()).toBe(400)
+})
