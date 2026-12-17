@@ -26,3 +26,14 @@ test('R3.2: eine Frage in anderer Gross-/Kleinschreibung gilt als unbekannt', as
   const body = await response.json()
   expect(body.answers).toEqual([DEFAULT_ANSWER])
 })
+
+test('R3.3: eine Frage mit zusaetzlichem Leerzeichen am Rand gilt als unbekannt', async ({ request }) => {
+  // Open assumption (see NOTES.md), not a confirmed code fact - outcome not predicted here.
+  const question = uniqueQuestion('R3.3')
+  const answer = uniqueQuestion('Antwort')
+  await postQuestion(request, question, [answer])
+
+  const response = await getAnswers(request, ` ${question} `)
+  const body = await response.json()
+  expect(body.answers).toEqual([DEFAULT_ANSWER])
+})
