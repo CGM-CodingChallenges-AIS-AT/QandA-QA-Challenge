@@ -37,3 +37,10 @@ test('R1.5: Frage mit 256 Zeichen wird über die Oberfläche abgelehnt', async (
   // so this currently fails - the success message appears instead.
   await expect(page.getByRole('status')).toBeHidden()
 })
+
+test('R1.6: Antwort mit 256 Zeichen wird über die Oberfläche abgelehnt', async ({ page }) => {
+  await page.goto('/')
+  await addQuestionViaUi(page, uniqueQuestion('R1.6'), textOfLength(256))
+  // Same expected gap as R1.5, this time for an individual answer rather than the question.
+  await expect(page.getByRole('status')).toBeHidden()
+})
