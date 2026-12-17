@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { postQuestion, uniqueQuestion } from './helpers'
+import { getAnswers, postQuestion, uniqueQuestion } from './helpers'
 
 // R2: zu jeder Frage gehört mindestens eine Antwort; die Anzahl der Antworten ist nicht begrenzt.
 
@@ -13,4 +13,18 @@ test('R2.2: eine Frage ohne answers-Feld wird abgelehnt', async ({ request }) =>
   // always includes `answers` - this case needs the field omitted entirely.
   const response = await request.post('/api/questions', { data: { question: uniqueQuestion('R2.2') } })
   expect(response.status()).toBe(400)
+})
+
+test('R2.3: eine Frage mit vielen Antworten wird akzeptiert', async ({ request }) => {
+  // R2 states the number of answers is unbounded - 50 is an arbitrary but clearly
+  // "many" count to exercise that, well beyond the 1-2 answers used elsewhere.
+  const question = uniqueQuestion('R2.3')
+  const answers = Array.from({ length: 50 }, (_, i) => uniqueQuestion(`A${i}`))
+
+  const postResponse = await postQuestion(request, question, answers)
+  expect(postResponse.status()).toBe(201)
+
+  const getResponse = await getAnswers(request, question)
+  const body = await getResponse.json()
+  expect(body.answers).toHaveLength(50)
 })
