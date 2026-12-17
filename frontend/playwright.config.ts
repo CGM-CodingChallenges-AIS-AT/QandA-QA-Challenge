@@ -6,7 +6,7 @@ export default defineConfig({
   use: { baseURL: 'http://127.0.0.1:5173' },
   webServer: [
     {
-      command: 'dotnet run --project ..\\backend\\QandA.Api --urls http://127.0.0.1:5180',
+      command: 'dotnet run --project ../backend/QandA.Api --urls http://127.0.0.1:5180',
       url: 'http://127.0.0.1:5180/api/questions?question=ready',
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
