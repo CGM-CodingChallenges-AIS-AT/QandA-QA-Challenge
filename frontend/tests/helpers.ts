@@ -1,3 +1,5 @@
+import type { APIRequestContext, APIResponse } from '@playwright/test'
+
 /**
  * Returns a short token (timestamp + random suffix) that is unique on every call.
  *
@@ -37,4 +39,18 @@ export function uniqueQuestion(label: string): string {
 export function textOfLength(length: number): string {
   const token = uniqueToken()
   return (token + 'x'.repeat(length)).slice(0, length)
+}
+
+/**
+ * Sends `POST /api/questions` with the given question and answers.
+ *
+ * Returns the raw response rather than asserting anything itself, since
+ * different tests expect different outcomes here (201, 400, or 409).
+ */
+export function postQuestion(
+  request: APIRequestContext,
+  question: string,
+  answers: string[],
+): Promise<APIResponse> {
+  return request.post('/api/questions', { data: { question, answers } })
 }
