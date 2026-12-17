@@ -21,3 +21,10 @@ test('R1.3: Antwort mit 256 Zeichen wird abgelehnt', async ({ request }) => {
   const response = await postQuestion(request, uniqueQuestion('R1.3'), [textOfLength(256)])
   expect(response.status()).toBe(400)
 })
+
+test('R1.4: eine von mehreren Antworten mit 256 Zeichen wird abgelehnt', async ({ request }) => {
+  // Checks that every answer in the array is validated individually, not just the first one -
+  // a valid answer alongside an invalid one must still reject the whole request.
+  const response = await postQuestion(request, uniqueQuestion('R1.4'), [uniqueQuestion('ok'), textOfLength(256)])
+  expect(response.status()).toBe(400)
+})
