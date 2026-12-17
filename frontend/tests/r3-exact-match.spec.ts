@@ -37,3 +37,17 @@ test('R3.3: eine Frage mit zusaetzlichem Leerzeichen am Rand gilt als unbekannt'
   const body = await response.json()
   expect(body.answers).toEqual([DEFAULT_ANSWER])
 })
+
+test('R3.4: eine Frage mit doppeltem inneren Leerzeichen gilt als unbekannt', async ({ request }) => {
+  // Open assumption (see NOTES.md), not a confirmed code fact - outcome not predicted here.
+  // uniqueQuestion() produces exactly one space (between label and token), so doubling the
+  // first occurrence targets that one space.
+  const question = uniqueQuestion('R3.4')
+  const answer = uniqueQuestion('Antwort')
+  await postQuestion(request, question, [answer])
+
+  const doubledSpace = question.replace(' ', '  ')
+  const response = await getAnswers(request, doubledSpace)
+  const body = await response.json()
+  expect(body.answers).toEqual([DEFAULT_ANSWER])
+})
