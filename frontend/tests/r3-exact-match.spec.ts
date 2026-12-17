@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { DEFAULT_ANSWER, getAnswers, postQuestion, uniqueQuestion } from './helpers'
+import { askQuestionViaUi, DEFAULT_ANSWER, getAnswers, postQuestion, uniqueQuestion } from './helpers'
 
 // R3: eine gestellte Frage muss exakt mit einer gespeicherten Frage übereinstimmen - keine unscharfe Suche.
 
@@ -50,4 +50,18 @@ test('R3.4: eine Frage mit doppeltem inneren Leerzeichen gilt als unbekannt', as
   const response = await getAnswers(request, doubledSpace)
   const body = await response.json()
   expect(body.answers).toEqual([DEFAULT_ANSWER])
+})
+
+test('R3.5: eine Frage in anderer Gross-/Kleinschreibung wird ueber die Oberflaeche als unbekannt behandelt', async ({
+  page,
+  request,
+}) => {
+  // UI-level counterpart to R3.2. Expected to fail for the same reason (case-insensitive backend).
+  const question = uniqueQuestion('R3.5')
+  const answer = uniqueQuestion('Antwort')
+  await postQuestion(request, question, [answer])
+
+  await page.goto('/')
+  await askQuestionViaUi(page, question.toUpperCase())
+  await expect(page.getByRole('listitem')).toHaveText([DEFAULT_ANSWER])
 })
