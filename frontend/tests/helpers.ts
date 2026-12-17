@@ -24,3 +24,17 @@ export function uniqueToken(): string {
 export function uniqueQuestion(label: string): string {
   return `${label} ${uniqueToken()}?`
 }
+
+/**
+ * Builds a string of EXACTLY `length` characters that is still unique per call.
+ *
+ * Used for the R1 character-limit boundary tests, where the question/answer text
+ * must have a precise length (e.g. 255 or 256). A `uniqueToken()` is embedded at
+ * the start so repeated calls don't collide, then padded with 'x' and cut to the
+ * exact requested length. Assumes `length` is larger than a unique token
+ * (true for the 255/256 boundaries this is written for).
+ */
+export function textOfLength(length: number): string {
+  const token = uniqueToken()
+  return (token + 'x'.repeat(length)).slice(0, length)
+}
