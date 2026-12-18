@@ -5,7 +5,7 @@ import { postQuestion, uniqueQuestion } from './helpers'
 
 test('V1: eine bereits gespeicherte Frage erneut hinzuzufügen wird mit 409 abgelehnt', async ({ request }) => {
   const question = uniqueQuestion('V1')
-  await postQuestion(request, question, [uniqueQuestion('Antwort')])
+  expect((await postQuestion(request, question, [uniqueQuestion('Antwort')])).status()).toBe(201)
 
   const response = await postQuestion(request, question, [uniqueQuestion('Antwort')])
   expect(response.status()).toBe(409)

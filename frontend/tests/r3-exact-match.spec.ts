@@ -7,7 +7,7 @@ test('R3.1: eine exakt übereinstimmende Frage liefert die gespeicherten Antwort
   const question = uniqueQuestion('R3.1')
   const answer = uniqueQuestion('Antwort')
 
-  await postQuestion(request, question, [answer])
+  expect((await postQuestion(request, question, [answer])).status()).toBe(201)
 
   const response = await getAnswers(request, question)
   const body = await response.json()
@@ -20,7 +20,7 @@ test('R3.2: eine Frage in anderer Gross-/Kleinschreibung gilt als unbekannt', as
   // StringComparer.OrdinalIgnoreCase, so this currently fails - the stored answer is found instead.
   const question = uniqueQuestion('R3.2')
   const answer = uniqueQuestion('Antwort')
-  await postQuestion(request, question, [answer])
+  expect((await postQuestion(request, question, [answer])).status()).toBe(201)
 
   const response = await getAnswers(request, question.toUpperCase())
   const body = await response.json()
@@ -28,10 +28,10 @@ test('R3.2: eine Frage in anderer Gross-/Kleinschreibung gilt als unbekannt', as
 })
 
 test('R3.3: eine Frage mit zusaetzlichem Leerzeichen am Rand gilt als unbekannt', async ({ request }) => {
-  // Open assumption (see NOTES.md), not a confirmed code fact - outcome not predicted here.
+  // Confirmed (see NOTES.md): the backend does not trim the question before lookup.
   const question = uniqueQuestion('R3.3')
   const answer = uniqueQuestion('Antwort')
-  await postQuestion(request, question, [answer])
+  expect((await postQuestion(request, question, [answer])).status()).toBe(201)
 
   const response = await getAnswers(request, ` ${question} `)
   const body = await response.json()
@@ -39,12 +39,12 @@ test('R3.3: eine Frage mit zusaetzlichem Leerzeichen am Rand gilt als unbekannt'
 })
 
 test('R3.4: eine Frage mit doppeltem inneren Leerzeichen gilt als unbekannt', async ({ request }) => {
-  // Open assumption (see NOTES.md), not a confirmed code fact - outcome not predicted here.
+  // Confirmed (see NOTES.md): the backend does not normalize internal whitespace before lookup.
   // uniqueQuestion() produces exactly one space (between label and token), so doubling the
   // first occurrence targets that one space.
   const question = uniqueQuestion('R3.4')
   const answer = uniqueQuestion('Antwort')
-  await postQuestion(request, question, [answer])
+  expect((await postQuestion(request, question, [answer])).status()).toBe(201)
 
   const doubledSpace = question.replace(' ', '  ')
   const response = await getAnswers(request, doubledSpace)
@@ -59,7 +59,7 @@ test('R3.5: eine Frage in anderer Gross-/Kleinschreibung wird ueber die Oberflae
   // UI-level counterpart to R3.2. Expected to fail for the same reason (case-insensitive backend).
   const question = uniqueQuestion('R3.5')
   const answer = uniqueQuestion('Antwort')
-  await postQuestion(request, question, [answer])
+  expect((await postQuestion(request, question, [answer])).status()).toBe(201)
 
   await page.goto('/')
   await askQuestionViaUi(page, question.toUpperCase())
@@ -72,7 +72,7 @@ test('R3.6: dieselbe Frage in anderer Gross-/Kleinschreibung wird nicht als Dupl
   // NOTES.md): the same case-insensitive comparer used for lookup is also used for the
   // duplicate check, so this currently fails with 409 instead of 201.
   const question = uniqueQuestion('R3.6')
-  await postQuestion(request, question, [uniqueQuestion('Antwort')])
+  expect((await postQuestion(request, question, [uniqueQuestion('Antwort')])).status()).toBe(201)
 
   const response = await postQuestion(request, question.toUpperCase(), [uniqueQuestion('Antwort')])
   expect(response.status()).toBe(201)

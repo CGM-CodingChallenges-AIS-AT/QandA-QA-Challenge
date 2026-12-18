@@ -9,7 +9,7 @@ test('R4.1: Antworten werden über die API in Eingabereihenfolge zurückgegeben'
   // (Zebra, Mango, Apfel is not alphabetical) - otherwise a sorting bug couldn't be caught.
   const question = uniqueQuestion('R4.1')
   const answers = [uniqueQuestion('Zebra'), uniqueQuestion('Mango'), uniqueQuestion('Apfel')]
-  await postQuestion(request, question, answers)
+  expect((await postQuestion(request, question, answers)).status()).toBe(201)
 
   const response = await getAnswers(request, question)
   const body = await response.json()
