@@ -76,7 +76,7 @@ Die Spalte "Erwartetes Verhalten" leitet sich ausschließlich aus den Anforderun
 | `R4.3` | Antworten als separate Listenelemente | UI | positiv | Anzahl der Listenelemente entspricht Anzahl der Antworten. Eine Antwort je Listenelement; Inhalt durch R6.1, Reihenfolge durch R4.1/R4.2 abgedeckt | |
 | `R5.1` | GET für nie gespeicherte Frage | API | positiv | exakter 42-Text | |
 | `R5.2` | Frage stellen, die nie gespeichert wurde, über UI | UI | positiv | exakt derselbe Text, nichts Zusätzliches | |
-| `R5.3` | Leere/Leerzeichen-Frage stellen | API/UI | Beobachtung (Randfall) | offen - nur Verhalten dokumentieren | |
+| `R5.3` | Leere/Leerzeichen-Frage stellen | API | Beobachtung (Randfall) | offen - nur Verhalten dokumentieren | |
 | `R6.1` | Frage über UI hinzufügen, anschließend über UI stellen (nicht-alphabetische Antwortreihenfolge) | UI | positiv, End-to-End | korrekte Antworten erscheinen (Reihenfolge separat durch R4.1/R4.2 geprüft) | ergänzt bestehenden Test; Inhalt wird absichtlich reihenfolge-unabhängig verglichen, um nicht am bekannten R4-Fehler zu scheitern |
 | `V1` | POST Duplikat derselben Frage | API | negativ | `409` | |
 | `V2` | POST ohne `question`-Feld | API | negativ | `400` | |
