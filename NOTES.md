@@ -16,7 +16,7 @@ Wortlaut unverändert aus `README.md` übernommen, mit ID versehen:
 ### R1 - Zeichenlimit (255 Zeichen)
 
 - Unklar: Zählung nach Unicode-Codepoints, UTF-16-Code-Units oder Graphemclustern?
-- *Annahme:* Zählung nach Anzahl der Codepoints (`string.Length`-Semantik im Backend).
+- *Annahme:* Zählung nach UTF-16-Code-Units (`string.Length`-Semantik im Backend bzw. `.length` in den Tests) - nicht nach Unicode-Codepoints, die bei Zeichen außerhalb der Basic Multilingual Plane (z. B. Emoji) abweichen würden.
 - Unklar: Müssen Frontend und Backend exakt dieselbe Grenze durchsetzen?
 - *Annahme:* Beide Ebenen sollen dieselbe Grenze durchsetzen; Abweichungen werden als Befund dokumentiert.
 
@@ -65,8 +65,8 @@ Die ID setzt sich aus der betroffenen Anforderung (`R1`-`R6`) und einer laufende
 | `R2.5` | UI-Eingabe `"asdf\n   \nqwer"` | UI | positiv (Abweichung dokumentieren) | laut R2 unklar spezifiziert - UI akzeptiert mit 2 Antworten, keine Fehlermeldung | bereits getestet; UI/API-Divergenz formalisieren |
 | `R3.1` | GET mit exakt gespeichertem Text | API | positiv | korrekte Antworten | |
 | `R3.2` | GET mit anderer Groß-/Kleinschreibung | API | negativ | "unbekannt" (42-Text) | Bekannt: Backend ist case-insensitive → Test schlägt fehl |
-| `R3.3` | GET mit zusätzlichem Leerzeichen (vor/nach) | API | negativ/boundary | "unbekannt" | Annahme, nicht bestätigt |
-| `R3.4` | GET mit doppeltem inneren Leerzeichen | API | negativ/boundary | "unbekannt" | Annahme, nicht bestätigt |
+| `R3.3` | GET mit zusätzlichem Leerzeichen (vor/nach) | API | negativ/boundary | "unbekannt" | bestätigt - keine Trimmung |
+| `R3.4` | GET mit doppeltem inneren Leerzeichen | API | negativ/boundary | "unbekannt" | bestätigt - keine Normalisierung |
 | `R3.5` | Frage in anderer Groß-/Kleinschreibung über UI stellen | UI | negativ | 42-Text | konsistent mit API-Fall |
 | `R3.6` | POST gleiche Frage, andere Groß-/Kleinschreibung | API | negativ (laut Annahme sollte es *kein* Duplikat sein) | `201` (neue, andere Frage) | Bekannt: Backend liefert `409` → Test schlägt fehl |
 | `R4.1` | Frage mit Antworten in Reihenfolge B, A, C speichern & abfragen | API | positiv | `["B","A","C"]` in genau dieser Reihenfolge | Bekannt: Backend sortiert alphabetisch → Test schlägt fehl |
@@ -75,7 +75,7 @@ Die ID setzt sich aus der betroffenen Anforderung (`R1`-`R6`) und einer laufende
 | `R5.1` | GET für nie gespeicherte Frage | API | positiv | exakter 42-Text | bereits abgedeckt (bestehender Test) |
 | `R5.2` | Frage stellen, die nie gespeichert wurde, über UI | UI | positiv | exakt derselbe Text, nichts Zusätzliches | noch nicht auf UI-Ebene abgedeckt |
 | `R5.3` | Leere/Leerzeichen-Frage stellen | API/UI | Randfall | offen - nur Verhalten dokumentieren | laut Annahme kein fester Sollwert |
-| `R6.1` | Frage über UI hinzufügen, anschließend über UI stellen (nicht-alphabetische Antwortreihenfolge) | UI | positiv, End-to-End | korrekte Antworten in Eingabereihenfolge erscheinen | ersetzt/ergänzt bestehenden Test, der R4 nicht wirklich prüft |
+| `R6.1` | Frage über UI hinzufügen, anschließend über UI stellen (nicht-alphabetische Antwortreihenfolge) | UI | positiv, End-to-End | korrekte Antworten erscheinen (Reihenfolge separat durch R4.1/R4.2 geprüft) | ersetzt bestehenden Test; Inhalt wird absichtlich reihenfolge-unabhängig verglichen, um nicht am bekannten R4-Fehler zu scheitern |
 | `V1` | POST Duplikat derselben Frage | API | negativ | `409` | |
 | `V2` | POST ohne `question`-Feld | API | negativ | `400` | |
 
@@ -100,5 +100,29 @@ Begründung:
 
 - Eine Datei je Anforderung hält jede Datei überschaubar und entspricht direkt der Testplan-Tabelle sowie der späteren Zuordnung in `BUGS.md`. `npx playwright test tests/r1-length.spec.ts` wird dadurch zusätzlich zu `npx playwright test -g "R1"` aussagekräftig.
 - Eine Aufteilung nach Ebene (`api.spec.ts`/`ui.spec.ts`) würde die direkte Zuordnung zur Testplan-Tabelle verlieren.
-- `questions.spec.ts` bleibt unverändert - die dort bereits dokumentierte Schwäche (feste Fragetexte, siehe Diskussion zu Testisolation) wird nicht stillschweigend behoben, sondern durch einen korrigierten End-to-End-Test in `r6-ui-roundtrip.spec.ts` ersetzt/ergänzt (mit nicht-alphabetischer Antwortreihenfolge, damit dieser auch R4 tatsächlich prüft).
+- `questions.spec.ts` bleibt unverändert - die dort bereits dokumentierte Schwäche (feste Fragetexte, siehe "Beobachtungen" unten) wird nicht stillschweigend behoben, sondern durch einen eigenständigen End-to-End-Test in `r6-ui-roundtrip.spec.ts` ersetzt (mit eindeutigen Fragetexten und nicht-alphabetischer Antwortreihenfolge; die Reihenfolge selbst wird dort aber absichtlich nicht geprüft, siehe `R6.1` in der Testplan-Tabelle).
 - `helpers.ts` bündelt wiederkehrende Hilfsfunktionen (z. B. eindeutige Fragetexte über `test.info().testId`, sowie dünne Wrapper zum Hinzufügen/Stellen von Fragen über API bzw. UI), um Wiederholung über ca. 28 neue Tests zu vermeiden.
+
+## Beobachtungen
+
+Punkte, die beim Testen aufgefallen sind, aber keine Verletzung einer Anforderung (R1-R6) darstellen. Konkrete Anforderungsverletzungen stehen in `BUGS.md`, nicht hier.
+
+### Windows-Pfad in playwright.config.ts (plattformübergreifender Befund)
+
+`webServer` startete das Backend ursprünglich mit einem Windows-Pfad (`..\backend\QandA.Api`), der unter macOS/Linux nicht auflöst. Bereits behoben (Pfad auf `../backend/QandA.Api` geändert, siehe Commit `ea603fd`).
+
+### Testisolation im bestehenden Basis-Test
+
+- Der bereits vorhandene Test `speichert eine Frage und zeigt ihre Antworten an` (`questions.spec.ts`) verwendet einen festen Fragetext (`Was gibt es zum Mittagessen?`) statt eines pro Lauf eindeutigen Textes.
+- Ursache: Das Backend hält Daten nur im Arbeitsspeicher, und `playwright.config.ts` setzt `reuseExistingServer: !process.env.CI`, wodurch ein bereits laufender Server wiederverwendet wird.
+- Folge: Läuft die Suite mehrfach gegen denselben, nicht neu gestarteten Backend-Prozess, ist diese Frage schon gespeichert - der zweite `POST` liefert `409`, die Oberfläche zeigt die Fehlermeldung statt der Erfolgsmeldung, und der Test schlägt fehl, obwohl die Anwendung selbst korrekt arbeitet. Live reproduziert während dieser Sitzung.
+- Einordnung: kein Verstoß gegen eine Anforderung, sondern eine Schwäche im bestehenden Test selbst - entsprechend nicht in `BUGS.md`, sondern hier dokumentiert.
+- Vermeidung: die neu hinzugefügten Tests verwenden durchgehend eindeutige Fragetexte (`uniqueQuestion`/`textOfLength` in `helpers.ts`), um genau dieses Problem zu vermeiden.
+
+### R2: Unterschiedliches Verhalten von UI und API bei einer leeren Antwortzeile
+
+Eine Antwortzeile, die nur aus Leerzeichen besteht, wird über die API (`POST` mit `answers` als Array) mit `400` für die gesamte Anfrage abgelehnt (`R2.4`), aber über die Oberfläche bereits vor dem Absenden stillschweigend herausgefiltert, ohne Fehlermeldung (`R2.5`). Beide Ergebnisse erfüllen R2 ("mindestens eine Antwort") weiterhin, daher kein Verstoß - aber ein bewusst zu dokumentierender Unterschied zwischen den beiden Ebenen.
+
+### R5: Offener Randfall bei leerer/Leerzeichen-Frage
+
+Eine Frage, die nur aus Leerzeichen besteht, wird mit `400 Bad Request` abgelehnt (`Program.cs:8`), statt wie eine unbekannte Frage behandelt zu werden (`R5.3`). R5 spezifiziert diesen Fall nicht; es handelt sich daher um eine dokumentierte Beobachtung, nicht um einen Fehler.
