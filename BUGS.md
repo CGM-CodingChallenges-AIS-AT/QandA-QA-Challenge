@@ -4,7 +4,7 @@ Gefundene Fehler mit Bezug zu den Anforderungen aus `NOTES.md` (siehe dort für 
 
 Reine Beobachtungen ohne Verletzung einer Anforderung (Testisolation, UI-/API-Abweichungen, offene Randfälle) stehen in `NOTES.md`, nicht hier.
 
-**Umgebung (gilt für alle Einträge):** macOS, Backend (.NET 10/11, ASP.NET Core Minimal API, `Program.cs`), Frontend (React/Vite, `App.tsx`), Chromium über Playwright.
+**Umgebung (gilt für alle Einträge):** macOS, Backend (.NET SDK 11.0.101, ASP.NET Core Minimal API, `Program.cs`), Frontend (React/Vite, `App.tsx`), Chromium 153.0.8010.12 über Playwright 1.63.0.
 
 ## R1: Keine Prüfung des Zeichenlimits (255 Zeichen)
 

@@ -82,22 +82,40 @@ export function getAnswers(request: APIRequestContext, question: string): Promis
  * since expectations (success message vs. error, validation blocking the
  * submit) differ per test.
  *
- * Waits for the resulting POST response before returning. Without this, a
- * caller that checks for the ABSENCE of something (e.g. no success message)
- * right after this function returns would race the async fetch + React state
- * update: the element genuinely doesn't exist yet immediately after the click,
- * so an absence check could pass on that transient gap before the request even
- * resolves, rather than on the settled outcome.
+ * By default, waits for the resulting POST response before returning. Without
+ * this, a caller that checks for the ABSENCE of something (e.g. no success
+ * message) right after this function returns would race the async fetch +
+ * React state update: the element genuinely doesn't exist yet immediately
+ * after the click, so an absence check could pass on that transient gap
+ * before the request even resolves, rather than on the settled outcome.
+ *
+ * Pass `expectRequest: false` for a test that must also pass if a future fix
+ * rejects the input on the client side (e.g. validation added before the
+ * fetch call) - in that case no POST is ever sent, and waiting for one would
+ * make the test fail on a timeout even though the requirement is satisfied.
+ * This mode waits for the network to go idle instead, which works whether or
+ * not a request actually fires.
  */
-export async function addQuestionViaUi(page: Page, question: string, answersText: string): Promise<void> {
+export async function addQuestionViaUi(
+  page: Page,
+  question: string,
+  answersText: string,
+  { expectRequest = true }: { expectRequest?: boolean } = {},
+): Promise<void> {
   await page.getByLabel('Frage', { exact: true }).fill(question)
   await page.getByLabel('Antworten (eine pro Zeile)').fill(answersText)
-  await Promise.all([
-    page.waitForResponse(
-      (response) => response.url().includes('/api/questions') && response.request().method() === 'POST',
-    ),
-    page.getByRole('button', { name: 'Frage speichern' }).click(),
-  ])
+
+  if (expectRequest) {
+    await Promise.all([
+      page.waitForResponse(
+        (response) => response.url().includes('/api/questions') && response.request().method() === 'POST',
+      ),
+      page.getByRole('button', { name: 'Frage speichern' }).click(),
+    ])
+  } else {
+    await page.getByRole('button', { name: 'Frage speichern' }).click()
+    await page.waitForLoadState('networkidle')
+  }
 }
 
 /**
