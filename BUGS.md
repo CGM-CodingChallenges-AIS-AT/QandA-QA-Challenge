@@ -1,6 +1,6 @@
 # Fehlerbericht
 
-Gefundene Fehler mit Bezug zu den Anforderungen aus `CLAUDE.md` (siehe auch `NOTES.md` für die Diskussion der Anforderungen und Annahmen). Jeder Eintrag folgt demselben Format: Zusammenfassung, Beschreibung, Ebene (API und/oder UI), Schritte zur Reproduktion, erwartetes Ergebnis, tatsächliches Ergebnis, Schweregrad, Priorität, Tests.
+Gefundene Fehler mit Bezug zu den Anforderungen aus `NOTES.md` (siehe dort für die Diskussion der Anforderungen und Annahmen). Jeder Eintrag folgt demselben Format: Zusammenfassung, Beschreibung, Ebene (API und/oder UI), Schritte zur Reproduktion, erwartetes Ergebnis, tatsächliches Ergebnis, Schweregrad, Priorität, Tests.
 
 Reine Beobachtungen ohne Verletzung einer Anforderung (Testisolation, UI-/API-Abweichungen, offene Randfälle) stehen in `NOTES.md`, nicht hier.
 
