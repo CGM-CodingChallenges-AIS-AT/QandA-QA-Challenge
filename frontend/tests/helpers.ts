@@ -113,8 +113,14 @@ export async function addQuestionViaUi(
       page.getByRole('button', { name: 'Frage speichern' }).click(),
     ])
   } else {
-    await page.getByRole('button', { name: 'Frage speichern' }).click()
-    await page.waitForLoadState('networkidle')
+    // If a client-side check blocks the submit, no POST is sent: then continue after the timeout.
+    await Promise.all([
+      page.waitForResponse(
+        (r) => r.url().includes('/api/questions') && r.request().method() === 'POST',
+        { timeout: 5_000 },
+      ).catch(() => {}),
+      page.getByRole('button', { name: 'Frage speichern' }).click(),
+    ])
   }
 }
 
