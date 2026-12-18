@@ -31,7 +31,7 @@ test('R4.2: Antworten werden über die Oberfläche in Eingabereihenfolge angezei
   await expect(page.getByRole('listitem')).toHaveText(answers)
 })
 
-test('R4.3: jede Antwort erscheint als eigenes Listenelement', async ({ page }) => {
+test('R4.3: die Anzahl der Listenelemente entspricht der Anzahl der Antworten (über die Oberfläche)', async ({ page }) => {
   // Structural check, not about ordering: each answer must be its own element
   // (separate line), not merged into one text block.
   const question = uniqueQuestion('R4.3')

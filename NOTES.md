@@ -62,7 +62,7 @@ Die ID setzt sich aus der betroffenen Anforderung (`R1`-`R6`) und einer laufende
 | `R2.2` | `answers`-Feld fehlt | API | negativ | `400` | |
 | `R2.3` | Viele Antworten (z. B. 50) | API | positiv/boundary | `201`, alle über GET abrufbar | |
 | `R2.4` | Gemischt: `["A", "   ", "B"]` | API | negativ | `400` (ganze Anfrage abgelehnt) | bereits als Code-Fakt bekannt |
-| `R2.5` | UI-Eingabe `"asdf\n   \nqwer"` | UI | positiv (Abweichung dokumentieren) | laut R2 unklar spezifiziert - UI akzeptiert mit 2 Antworten, keine Fehlermeldung | bereits getestet; UI/API-Divergenz formalisieren |
+| `R2.5` | UI-Eingabe `"asdf\n   \nqwer"` | UI | Beobachtung (Abweichung dokumentieren) | laut R2 unklar spezifiziert - UI akzeptiert mit 2 Antworten, keine Fehlermeldung | bereits getestet; UI/API-Divergenz formalisieren |
 | `R3.1` | GET mit exakt gespeichertem Text | API | positiv | korrekte Antworten | |
 | `R3.2` | GET mit anderer Groß-/Kleinschreibung | API | negativ | "unbekannt" (42-Text) | Bekannt: Backend ist case-insensitive → Test schlägt fehl |
 | `R3.3` | GET mit zusätzlichem Leerzeichen (vor/nach) | API | negativ/boundary | "unbekannt" | bestätigt - keine Trimmung |
@@ -71,10 +71,10 @@ Die ID setzt sich aus der betroffenen Anforderung (`R1`-`R6`) und einer laufende
 | `R3.6` | POST gleiche Frage, andere Groß-/Kleinschreibung | API | negativ (laut Annahme sollte es *kein* Duplikat sein) | `201` (neue, andere Frage) | Bekannt: Backend liefert `409` → Test schlägt fehl |
 | `R4.1` | Frage mit Antworten in Reihenfolge B, A, C speichern & abfragen | API | positiv | `["B","A","C"]` in genau dieser Reihenfolge | Bekannt: Backend sortiert alphabetisch → Test schlägt fehl |
 | `R4.2` | Dieselbe Prüfung über die UI | UI | positiv | Listenelemente in Eingabereihenfolge | muss mit nicht-alphabetischer Reihenfolge arbeiten (anders als bestehender Test) |
-| `R4.3` | Antworten als separate Listenelemente | UI | positiv | jede Antwort eigenes `<li>` | bestätigt strukturell durch bestehende Implementierung |
+| `R4.3` | Antworten als separate Listenelemente | UI | positiv | Anzahl der Listenelemente entspricht Anzahl der Antworten | bestätigt strukturell durch bestehende Implementierung |
 | `R5.1` | GET für nie gespeicherte Frage | API | positiv | exakter 42-Text | bereits abgedeckt (bestehender Test) |
 | `R5.2` | Frage stellen, die nie gespeichert wurde, über UI | UI | positiv | exakt derselbe Text, nichts Zusätzliches | noch nicht auf UI-Ebene abgedeckt |
-| `R5.3` | Leere/Leerzeichen-Frage stellen | API/UI | Randfall | offen - nur Verhalten dokumentieren | laut Annahme kein fester Sollwert |
+| `R5.3` | Leere/Leerzeichen-Frage stellen | API/UI | Beobachtung (Randfall) | offen - nur Verhalten dokumentieren | laut Annahme kein fester Sollwert |
 | `R6.1` | Frage über UI hinzufügen, anschließend über UI stellen (nicht-alphabetische Antwortreihenfolge) | UI | positiv, End-to-End | korrekte Antworten erscheinen (Reihenfolge separat durch R4.1/R4.2 geprüft) | ersetzt bestehenden Test; Inhalt wird absichtlich reihenfolge-unabhängig verglichen, um nicht am bekannten R4-Fehler zu scheitern |
 | `V1` | POST Duplikat derselben Frage | API | negativ | `409` | |
 | `V2` | POST ohne `question`-Feld | API | negativ | `400` | |

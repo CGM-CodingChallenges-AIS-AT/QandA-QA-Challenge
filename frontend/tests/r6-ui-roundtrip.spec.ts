@@ -3,7 +3,7 @@ import { addQuestionViaUi, askQuestionViaUi, uniqueQuestion } from './helpers'
 
 // R6: Fragen können sowohl hinzugefügt als auch gestellt werden - beides über die Browseroberfläche.
 
-test('R6.1: Frage über die Oberfläche hinzugefügt und gestellt liefert die richtigen Antworten', async ({
+test('R6.1: eine über die Oberfläche hinzugefügte Frage zeigt beim Stellen über die Oberfläche alle Antworten an (Reihenfolge siehe R4)', async ({
   page,
 }) => {
   const question = uniqueQuestion('R6.1')
