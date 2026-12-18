@@ -86,3 +86,5 @@ npx playwright test -g "R1"
 In zwei aufeinanderfolgenden Läufen mit frisch gestarteten Servern schlagen reproduzierbar genau diese 10 Tests fehl. Der bestehende Basis-Test in `questions.spec.ts` schlägt dagegen nur fehl, wenn ein bereits laufender Server wiederverwendet wird (siehe `NOTES.md`).
 
 Anforderungen, Annahmen, Testplan und Beobachtungen stehen in `NOTES.md`, gefundene Fehler mit Reproduktionsschritten in `BUGS.md`.
+
+**Einsatz von KI:** Für Testdesign, Implementierung und Dokumentation habe ich Claude Code eingesetzt. Die Interpretation der Anforderungen, der Umfang und die Priorisierung lagen bei mir; Commits erfolgten nur nach meiner Freigabe. Geprüft habe ich die Ergebnisse durch wiederholte Testläufe (bewusst zweimal hintereinander, um instabile Tests aufzudecken), eigenes Lesen des Codes und eine zweite, unabhängige KI-Prüfung ohne Kontext der ersten Sitzung. Diese Prüfungen deckten mehrere Fehler in KI-generierten Tests auf, etwa ungeprüfte Testvorbereitungen, durch die Tests aus dem falschen Grund hätten bestehen können.
