@@ -16,14 +16,13 @@ test('R1.1: Frage und Antwort mit 255 Zeichen werden über die API akzeptiert', 
 })
 
 test('R1.2: Frage mit 256 Zeichen wird über die API abgelehnt', async ({ request }) => {
-  // Known gap (see NOTES.md): Program.cs performs no length check at all, so this
-  // currently fails against the implementation - intentional, to be documented in BUGS.md.
+  // Erwarteter Fehlschlag: Bug R1, siehe BUGS.md
   const response = await postQuestion(request, textOfLength(256), [textOfLength(255)])
   expect(response.status()).toBe(400)
 })
 
 test('R1.3: Antwort mit 256 Zeichen wird über die API abgelehnt', async ({ request }) => {
-  // Same known gap as R1.2, this time for an individual answer rather than the question.
+  // Erwarteter Fehlschlag: Bug R1, siehe BUGS.md
   const response = await postQuestion(request, uniqueQuestion('R1.3'), [textOfLength(256)])
   expect(response.status()).toBe(400)
 })
@@ -45,7 +44,7 @@ test('R1.5: Frage mit 256 Zeichen wird über die Oberfläche abgelehnt', async (
   // Checked via the API rather than a UI message: a missing success message alone doesn't
   // prove rejection happened for the right reason (any other error would hide it too). This
   // holds regardless of whether a client-side or server-side fix ends up rejecting it.
-  // Known gap (same root cause as R1.2): currently fails - the question gets stored anyway.
+  // Erwarteter Fehlschlag: Bug R1, siehe BUGS.md
   const response = await getAnswers(request, question)
   const body = await response.json()
   expect(body.answers).toEqual([DEFAULT_ANSWER])

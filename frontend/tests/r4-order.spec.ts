@@ -13,8 +13,7 @@ test('R4.1: Antworten werden über die API in Eingabereihenfolge zurückgegeben'
 
   const response = await getAnswers(request, question)
   const body = await response.json()
-  // Known gap (see NOTES.md): Program.cs re-sorts answers alphabetically before returning
-  // them, so this currently fails - the order comes back alphabetical instead of as entered.
+  // Erwarteter Fehlschlag: Bug R4, siehe BUGS.md
   expect(body.answers).toEqual(answers)
 })
 
@@ -27,7 +26,7 @@ test('R4.2: Antworten werden über die Oberfläche in Eingabereihenfolge angezei
   await addQuestionViaUi(page, question, answers.join('\n'))
   await askQuestionViaUi(page, question)
 
-  // Same known gap as R4.1, this time via the rendered list.
+  // Erwarteter Fehlschlag: Bug R4, siehe BUGS.md
   await expect(page.getByRole('listitem')).toHaveText(answers)
 })
 
