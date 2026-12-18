@@ -9,38 +9,28 @@ export const DEFAULT_ANSWER = 'Die Antwort auf die Frage nach dem Leben, dem Uni
 /**
  * Returns a short token (timestamp + random suffix) that is unique on every call.
  *
- * The backend keeps all data in memory only, and `playwright.config.ts` sets
- * `reuseExistingServer: !process.env.CI`, so a running backend can persist across
- * multiple local test runs. A fixed question/answer text would therefore collide
- * with data left over from a previous run (e.g. trigger an unwanted 409). This
- * token keeps generated text distinct both within one run and across repeated runs
- * against the same backend process.
+ * Used to keep question/answer text distinct across test runs, since the backend
+ * keeps data in memory and a reused server (see `playwright.config.ts`) can still
+ * hold data from a previous run.
  */
 export function uniqueToken(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 }
 
 /**
- * Builds a question text from a human-readable `label` plus a `uniqueToken()`
- * suffix, e.g. `uniqueQuestion('Mittagessen')` -> "Mittagessen 1700000000-ab12cd?".
+ * Builds a question text from a human-readable `label` plus a `uniqueToken()` suffix.
  *
- * Use this for tests where the exact text/length doesn't matter, only that the
- * question is new and won't collide with data from another test or a previous run.
- * For tests that need an exact character count (e.g. the R1 length boundaries),
- * use `textOfLength` instead, since this helper's length varies by label.
+ * Use for tests where only uniqueness matters, not exact length - for exact
+ * lengths (e.g. the R1 boundaries), use `textOfLength` instead.
  */
 export function uniqueQuestion(label: string): string {
   return `${label} ${uniqueToken()}?`
 }
 
 /**
- * Builds a string of EXACTLY `length` characters that is still unique per call.
- *
- * Used for the R1 character-limit boundary tests, where the question/answer text
- * must have a precise length (e.g. 255 or 256). A `uniqueToken()` is embedded at
- * the start so repeated calls don't collide, then padded with 'x' and cut to the
- * exact requested length. Assumes `length` is larger than a unique token
- * (true for the 255/256 boundaries this is written for).
+ * Builds a string of EXACTLY `length` characters, still unique per call via an
+ * embedded `uniqueToken()` prefix padded with 'x'. Used for the R1 length-boundary
+ * tests (e.g. 255/256 characters); assumes `length` is larger than a token.
  */
 export function textOfLength(length: number): string {
   const token = uniqueToken()
@@ -62,39 +52,19 @@ export function postQuestion(
 }
 
 /**
- * Sends `GET /api/questions?question=...`.
- *
- * Returns the raw response, since this endpoint always answers `200` (either
- * the stored answers or the R5 default text) - the test decides which body it
- * expects, this helper only performs the call.
+ * Sends `GET /api/questions?question=...` and returns the raw response - this
+ * endpoint always answers `200`, so the test itself decides which body it expects.
  */
 export function getAnswers(request: APIRequestContext, question: string): Promise<APIResponse> {
   return request.get('/api/questions', { params: { question } })
 }
 
 /**
- * Fills and submits the "Frage hinzufügen" form in the UI.
- *
- * `answersText` is the raw textarea content (one answer per line, as a user
- * would type it) - it is not split into an array here, since that splitting
- * is itself part of the app's behavior under test (see R2/R4). Does not
- * navigate to the page and does not assert the outcome; callers do both,
- * since expectations (success message vs. error, validation blocking the
- * submit) differ per test.
- *
- * By default, waits for the resulting POST response before returning. Without
- * this, a caller that checks for the ABSENCE of something (e.g. no success
- * message) right after this function returns would race the async fetch +
- * React state update: the element genuinely doesn't exist yet immediately
- * after the click, so an absence check could pass on that transient gap
- * before the request even resolves, rather than on the settled outcome.
- *
- * Pass `expectRequest: false` for a test that must also pass if a future fix
- * rejects the input on the client side (e.g. validation added before the
- * fetch call) - in that case no POST is ever sent, and waiting for one would
- * make the test fail on a timeout even though the requirement is satisfied.
- * This mode waits for the network to go idle instead, which works whether or
- * not a request actually fires.
+ * Fills and submits the "Frage hinzufügen" form; `answersText` is the raw,
+ * unsplit textarea content (splitting it is app behavior under test). Waits
+ * for the resulting POST by default, so a caller checking for the ABSENCE of
+ * something doesn't race the pending request; pass `expectRequest: false` if
+ * a client-side fix might reject the input before any request is sent.
  */
 export async function addQuestionViaUi(
   page: Page,
@@ -125,11 +95,9 @@ export async function addQuestionViaUi(
 }
 
 /**
- * Fills and submits the "Frage stellen" form in the UI.
- *
- * Does not assert the outcome; callers check the rendered answers (or the
- * R5 default text) themselves. Waits for the resulting GET response before
- * returning, for the same race-condition reason as `addQuestionViaUi`.
+ * Fills and submits the "Frage stellen" form, and waits for the resulting GET
+ * response before returning (same race-condition reason as `addQuestionViaUi`).
+ * Does not assert the outcome - callers check the rendered answers themselves.
  */
 export async function askQuestionViaUi(page: Page, question: string): Promise<void> {
   await page.getByLabel('Gesuchte Frage').fill(question)
