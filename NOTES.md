@@ -126,3 +126,28 @@ Eine Antwortzeile, die nur aus Leerzeichen besteht, wird über die API (`POST` m
 ### R5: Offener Randfall bei leerer/Leerzeichen-Frage
 
 Eine Frage, die nur aus Leerzeichen besteht, wird mit `400 Bad Request` abgelehnt (`Program.cs:8`), statt wie eine unbekannte Frage behandelt zu werden (`R5.3`). R5 spezifiziert diesen Fall nicht; es handelt sich daher um eine dokumentierte Beobachtung, nicht um einen Fehler.
+
+## Teststrategie & Ausführung
+
+Die Tests sind anforderungsbasiert aufgebaut: eine Testdatei je Anforderung (R1-R6) plus `contract.spec.ts` für den allgemeinen API-Vertrag, siehe "Dateistruktur der Tests" oben. Jeder Test deckt gezielt API (`request`-Fixture) oder Oberfläche (`page`-Fixture) ab, abhängig davon, wo die jeweilige Anforderung geprüft werden muss - bei Abweichungen zwischen beiden Ebenen (z. B. R1, R3, R4) wird auf beiden getestet. Gefundene Anforderungsverletzungen sind mit Reproduktionsschritten in `BUGS.md` dokumentiert, nicht hier.
+
+**Befehle:**
+
+```bash
+# Einrichtung (einmalig, bzw. nach Änderungen an package.json)
+cd frontend && npm ci && npx playwright install chromium
+
+# Alle Tests ausführen
+npm run test:e2e
+
+# Nur Tests zu einer Anforderung ausführen (hier: R1)
+npx playwright test -g "R1"
+```
+
+**Erwartete Fehlschläge:** Die folgenden Tests schlagen aktuell absichtlich fehl, da sie dokumentierte Anforderungsverletzungen zeigen (siehe `BUGS.md` für Details):
+
+- `R1.2`, `R1.3`, `R1.4`, `R1.5`, `R1.6` → Bug R1 (keine Prüfung des Zeichenlimits)
+- `R3.2`, `R3.5`, `R3.6` → Bug R3 (Fragenvergleich case-insensitive statt exakt)
+- `R4.1`, `R4.2` → Bug R4 (Antworten alphabetisch statt in Eingabereihenfolge)
+
+Zusätzlich kann der bereits vorhandene Basis-Test `speichert eine Frage und zeigt ihre Antworten an` (`questions.spec.ts`) fehlschlagen, wenn Backend oder Frontend noch von einem vorherigen Lauf laufen (siehe "Testisolation im bestehenden Basis-Test" oben) - kein neuer Befund, nur zur Vermeidung von Verwirrung hier wiederholt.
