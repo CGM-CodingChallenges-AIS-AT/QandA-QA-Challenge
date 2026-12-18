@@ -59,3 +59,30 @@ export NODE_OPTIONS=--use-system-ca   # bash
 ```
 
 Die API akzeptiert `POST /api/questions` mit JSON `{ "question": "...", "answers": ["..."] }`; `GET /api/questions?question=...` gibt JSON `{ "answers": ["..."] }` zurück. Bereits gespeicherte Fragen können nicht erneut hinzugefügt werden (`409`); unvollständige Anfragen liefern `400`. Die Browseroberfläche verwendet dieselben Endpunkte. Die vorhandenen Tests bilden nur einen Einstieg und decken die Anforderungen nicht vollständig ab.
+
+## Teststrategie & Ausführung
+
+Die Tests sind anforderungsbasiert aufgebaut: eine Testdatei je Anforderung (`R1`-`R6`) plus `contract.spec.ts` für den allgemeinen API-Vertrag. Jede Anforderung wird auf der Ebene getestet, auf der sie sich zeigt - API (`request`-Fixture) oder Oberfläche (`page`-Fixture) - bei Abweichungen zwischen beiden Ebenen (R1, R3, R4) auf beiden.
+
+**Befehle:**
+
+```bash
+# Einrichtung (einmalig, bzw. nach Änderungen an package.json)
+cd frontend && npm ci && npx playwright install chromium
+
+# Alle Tests ausführen
+npm run test:e2e
+
+# Nur Tests zu einer Anforderung ausführen (hier: R1)
+npx playwright test -g "R1"
+```
+
+**Erwartete Fehlschläge:** Die folgenden 10 Tests schlagen aktuell absichtlich fehl (Details in `BUGS.md`):
+
+- `R1.2`, `R1.3`, `R1.4`, `R1.5`, `R1.6` → Bug R1 (kein Zeichenlimit)
+- `R3.2`, `R3.5`, `R3.6` → Bug R3 (Fragenvergleich case-insensitive)
+- `R4.1`, `R4.2` → Bug R4 (Antworten alphabetisch statt in Eingabereihenfolge)
+
+In zwei aufeinanderfolgenden Läufen mit frisch gestarteten Servern schlagen reproduzierbar genau diese 10 Tests fehl. Der bestehende Basis-Test in `questions.spec.ts` schlägt dagegen nur fehl, wenn ein bereits laufender Server wiederverwendet wird (siehe `NOTES.md`).
+
+Anforderungen, Annahmen, Testplan und Beobachtungen stehen in `NOTES.md`, gefundene Fehler mit Reproduktionsschritten in `BUGS.md`.
