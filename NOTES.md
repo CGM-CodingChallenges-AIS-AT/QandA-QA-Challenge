@@ -73,7 +73,7 @@ Die Spalte "Erwartetes Verhalten" leitet sich ausschließlich aus den Anforderun
 | `R3.6` | POST gleiche Frage, andere Groß-/Kleinschreibung | API | negativ (laut Annahme sollte es *kein* Duplikat sein) | `201` (neue, andere Frage) | |
 | `R4.1` | Frage mit Antworten in Reihenfolge Zebra, Mango, Apfel speichern & abfragen | API | positiv | `["Zebra","Mango","Apfel"]` in genau dieser Reihenfolge | |
 | `R4.2` | Dieselbe Prüfung über die UI | UI | positiv | Listenelemente in Eingabereihenfolge | |
-| `R4.3` | Antworten als separate Listenelemente | UI | positiv | Anzahl der Listenelemente entspricht Anzahl der Antworten | |
+| `R4.3` | Antworten als separate Listenelemente | UI | positiv | Anzahl der Listenelemente entspricht Anzahl der Antworten. Eine Antwort je Listenelement; Inhalt durch R6.1, Reihenfolge durch R4.1/R4.2 abgedeckt | |
 | `R5.1` | GET für nie gespeicherte Frage | API | positiv | exakter 42-Text | |
 | `R5.2` | Frage stellen, die nie gespeichert wurde, über UI | UI | positiv | exakt derselbe Text, nichts Zusätzliches | |
 | `R5.3` | Leere/Leerzeichen-Frage stellen | API/UI | Beobachtung (Randfall) | offen - nur Verhalten dokumentieren | |
