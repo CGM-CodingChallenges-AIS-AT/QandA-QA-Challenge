@@ -5,6 +5,7 @@
 **/playwright-report/
 **/test-results/
 .vs/
+.DS_Store
 
 # coding setup
 .claude
